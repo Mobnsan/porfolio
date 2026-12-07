@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mobn-portfolio",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "rules": [
+    { "type": "Data", "globs": ["**/*.png", "**/*.jpg", "**/*.webp", "**/*.woff2", "**/*.pdf", "**/*.svg"], "fallthrough": false }
+  ]
+}
