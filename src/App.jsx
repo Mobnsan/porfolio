@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import a_avatar from './assets/img/avatar.png'
 import a_beach from './assets/img/beach.jpg'
 import a_clapper_board from './assets/3d/clapper_board.webp'
@@ -169,6 +169,44 @@ export default function App() {
   const v = renderVals.call(self)
   const { t, certs, skillGroups, projects, cur, band, mx, my, onHero, offHero, hasOpen, close, next, isFr, isEn, frBg, frFg, enBg, enFg, setFr, setEn } = v
 
+  const [menuOpen, setMenuOpen] = useState(false)
+  const closeMenu = () => setMenuOpen(false)
+  const heroRef = useRef(null)
+
+  // Mobile menu: Escape closes it, and it closes when the screen gets wide again.
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e) => { if (e.key === 'Escape') setMenuOpen(false) }
+    const mq = window.matchMedia('(min-width: 861px)')
+    const onMq = () => mq.matches && setMenuOpen(false)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    document.addEventListener('keydown', onKey); mq.addEventListener('change', onMq)
+    return () => { document.body.style.overflow = prev; document.removeEventListener('keydown', onKey); mq.removeEventListener('change', onMq) }
+  }, [menuOpen])
+
+  // Sections rise and fade in as they enter the screen.
+  useEffect(() => {
+    const els = document.querySelectorAll('.rv')
+    if (!('IntersectionObserver' in window)) { els.forEach((el) => el.classList.add('in')); return }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } })
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 })
+    els.forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [])
+
+  // Hero parallax: the photo and each 3D logo move at their own speed while scrolling.
+  useEffect(() => {
+    const hero = heroRef.current
+    if (!hero || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let raf = 0
+    const update = () => { raf = 0; hero.style.setProperty('--sy', String(Math.min(window.scrollY, 1200))) }
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update) }
+    update(); window.addEventListener('scroll', onScroll, { passive: true })
+    return () => { window.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf) }
+  }, [])
+
   useEffect(() => {
     document.documentElement.lang = state.lang
     try { localStorage.setItem('lang', state.lang) } catch { /* ignore */ }
@@ -186,19 +224,29 @@ export default function App() {
   return (
 <div style={{background: '#FFFFFF', color: '#535661', fontFamily: '"Inter Variable", Inter, system-ui, sans-serif', fontSize: '18px', lineHeight: '1.55', overflowX: 'clip'}}>
 
-<header style={{maxWidth: '1280px', margin: '0 auto', padding: '28px 40px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '20px'}}>
-<a href="#top" style={{fontSize: '20px', fontWeight: '500', color: '#000000'}}>Mohamed Ben Yadine</a>
-<nav aria-label="Menu" style={{display: 'flex', flexWrap: 'wrap', gap: '4px', fontSize: '16px', color: '#000000'}}>
+<header className="site-header">
+<a href="#top" className="brand" onClick={closeMenu}>Mohamed Ben Yadine</a>
+<nav aria-label="Menu" className="desk-nav">
 <a className="nl" href="#projets">{t.nav1}</a><a className="nl" href="#experience">{t.nav2}</a><a className="nl" href="#apropos">{t.nav3}</a><a className="nl" href="#contact">{t.nav4}</a>
 </nav>
-<div style={{display: 'flex', alignItems: 'center', gap: '14px'}}>
-<div role="group" aria-label="Langue / Language" style={{display: 'flex', padding: '4px', border: '1px solid #E5E5E5', borderRadius: '999px'}}>
-<button type="button" className="lb" onClick={setFr} aria-pressed={isFr} style={{border: '0', cursor: 'pointer', padding: '8px 14px', borderRadius: '999px', font: '600 13px "Inter Variable", Inter, sans-serif', background: frBg, color: frFg}}>FR</button>
-<button type="button" className="lb" onClick={setEn} aria-pressed={isEn} style={{border: '0', cursor: 'pointer', padding: '8px 14px', borderRadius: '999px', font: '600 13px "Inter Variable", Inter, sans-serif', background: enBg, color: enFg}}>EN</button>
+<div className="head-right">
+<div role="group" aria-label="Langue / Language" className="lang-switch">
+<button type="button" className="lb" onClick={setFr} aria-pressed={isFr} style={{background: frBg, color: frFg}}>FR</button>
+<button type="button" className="lb" onClick={setEn} aria-pressed={isEn} style={{background: enBg, color: enFg}}>EN</button>
 </div>
-<img className="avatar" src={a_avatar} alt="" style={{width: '44px', height: '44px', borderRadius: '50%', objectFit: 'cover', border: '2px solid #E5E5E5'}} />
+<button type="button" className={`burger${menuOpen ? ' is-open' : ''}`} aria-label={menuOpen ? t.closeLbl : 'Menu'} aria-expanded={menuOpen} aria-controls="mobile-menu" onClick={() => setMenuOpen((o) => !o)}><span></span><span></span></button>
+<img className="avatar" src={a_avatar} alt="" />
 </div>
 </header>
+<div id="mobile-menu" className={`mmenu${menuOpen ? ' is-open' : ''}`} hidden={!menuOpen}>
+<nav aria-label="Menu mobile">
+<a href="#projets" onClick={closeMenu}>{t.nav1}</a><a href="#experience" onClick={closeMenu}>{t.nav2}</a><a href="#apropos" onClick={closeMenu}>{t.nav3}</a><a href="#contact" onClick={closeMenu}>{t.nav4}</a>
+</nav>
+<div role="group" aria-label="Langue / Language" className="lang-switch">
+<button type="button" className="lb" onClick={setFr} aria-pressed={isFr} style={{background: frBg, color: frFg}}>FR</button>
+<button type="button" className="lb" onClick={setEn} aria-pressed={isEn} style={{background: enBg, color: enFg}}>EN</button>
+</div>
+</div>
 
 <section id="top" style={{maxWidth: '1280px', margin: '0 auto', padding: '40px 40px 80px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '40px'}}>
 <div style={{flex: '1 1 min(460px, 100%)', display: 'flex', flexDirection: 'column', gap: '36px'}}>
@@ -210,7 +258,7 @@ export default function App() {
 </div>
 <p style={{margin: '0', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '15px'}}><span style={{width: '8px', height: '8px', borderRadius: '50%', background: '#22A559', flex: '0 0 8px'}}></span>{t.proLine}</p>
 </div>
-<div className="hv" onMouseMove={onHero} onMouseLeave={offHero} style={{'--mx': mx, '--my': my, flex: '1 1 min(460px, 100%)', position: 'relative', height: '680px', display: 'flex', justifyContent: 'center', alignItems: 'flex-end'}}>
+<div className="hv" ref={heroRef} onMouseMove={onHero} onMouseLeave={offHero} style={{'--mx': mx, '--my': my, flex: '1 1 min(460px, 100%)', position: 'relative', height: '680px', display: 'flex', justifyContent: 'center', alignItems: 'flex-end'}}>
 <span className="hc" aria-hidden="true" style={{position: 'absolute', left: '50%', bottom: '40px', width: '480px', height: '480px', marginLeft: '-240px', borderRadius: '50%', background: '#F3EEE7'}}></span>
 <img src={a_cutout} className="hp" alt="Mohamed Ben Yadine" style={{position: 'relative', height: '660px', width: 'auto', display: 'block'}} />
 <img className="float hl" src={a_supabase} alt="Supabase" style={{position: 'absolute', '--d': '34px', top: '40px', left: '0', width: '120px', height: 'auto', filter: 'drop-shadow(0 18px 22px rgba(0,0,0,.14))'}} />
