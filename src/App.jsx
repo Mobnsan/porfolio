@@ -1,5 +1,9 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import a_avatar from './assets/img/avatar.png'
+import c_sqlAdv from './assets/certs/sql-advanced.webp'
+import c_sqlBasic from './assets/certs/sql-basic.webp'
+import c_jsBasic from './assets/certs/javascript-basic.webp'
+import c_pyBasic from './assets/certs/python-basic.webp'
 import a_beach from './assets/img/beach.jpg'
 import a_clapper_board from './assets/3d/clapper_board.webp'
 import a_cmc from './assets/img/cmc.png'
@@ -121,9 +125,10 @@ function renderVals() {
       { k: fr ? 'Outils' : 'Tools', items: [...it(['Git']), { n: 'Figma', img: a_figma, d: fr ? 'Maquettes transformées en modèle de données.' : 'Mock-ups turned into data models.' }, { n: 'Jira', img: a_jira, d: fr ? 'Tickets et sprints Scrum/Kanban.' : 'Tickets and Scrum/Kanban sprints.' }] },
     ];
     const certs = [
-      { name: 'SQL (Advanced)', issuer: 'HackerRank', date: fr ? 'Décembre 2026' : 'December 2026', img: IMG.sql, url: 'https://www.hackerrank.com/certificates/a7b24da26804', tint: '#E6EEF8', hex: '#2F6FB0', lvl: fr ? 'Avancé' : 'Advanced' },
-      { name: 'SQL (Basic)', issuer: 'HackerRank', date: fr ? 'Décembre 2026' : 'December 2026', img: IMG.sql, url: 'https://www.hackerrank.com/certificates/dd0bdf161578', tint: '#E6EEF8', hex: '#2F6FB0', lvl: fr ? 'Fondamentaux' : 'Basic' },
-      { name: 'JavaScript (Basic)', issuer: 'HackerRank', date: fr ? 'Décembre 2026' : 'December 2026', img: IMG.js, url: 'https://www.hackerrank.com/certificates/28117e210faf', tint: '#FEF9D7', hex: '#8A7500', lvl: fr ? 'Fondamentaux' : 'Basic' },
+      { name: 'SQL (Advanced)', date: fr ? '6 décembre 2026' : 'December 6, 2026', img: c_sqlAdv, url: 'https://www.hackerrank.com/certificates/a7b24da26804', hex: '#2F6FB0', lvl: fr ? 'Avancé' : 'Advanced' },
+      { name: 'SQL (Basic)', date: fr ? '6 décembre 2026' : 'December 6, 2026', img: c_sqlBasic, url: 'https://www.hackerrank.com/certificates/dd0bdf161578', hex: '#2F6FB0', lvl: fr ? 'Fondamentaux' : 'Basic' },
+      { name: 'JavaScript (Basic)', date: fr ? '5 décembre 2026' : 'December 5, 2026', img: c_jsBasic, url: 'https://www.hackerrank.com/certificates/28117e210faf', hex: '#8A7500', lvl: fr ? 'Fondamentaux' : 'Basic' },
+      { name: 'Python (Basic)', date: fr ? '8 décembre 2026' : 'December 8, 2026', img: c_pyBasic, url: 'https://www.hackerrank.com/certificates/b222fe315fbc', hex: '#3776AB', lvl: fr ? 'Fondamentaux' : 'Basic' },
     ];
     const P = [
       { name: 'Eventia', img: a_p_eventia, bg: '#EEF0FB', ink: '#2A3A8C', kind: fr ? 'Projet académique' : 'Academic project', stack: ['React 18','Laravel 10','MySQL','API REST'],
@@ -309,15 +314,14 @@ export default function App() {
 
 <section className="rv" id="certifications" style={{maxWidth: '1280px', margin: '0 auto', padding: '100px 40px 0'}}>
 <div style={{marginBottom: '40px'}}><h2 style={{margin: '0', fontSize: '32px', fontWeight: '500', color: '#000000'}}>{t.certTitle}</h2><p style={{margin: '0', fontSize: 'clamp(22px, 3vw, 32px)', lineHeight: '1.3', color: '#A3A3A3'}}>{t.certSub}</p></div>
-<div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))', gap: '16px'}}>
+<div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(280px, 100%), 1fr))', gap: '16px'}}>
 {(certs).map((c, c_i) => <Fragment key={c_i}>
-<a className="tile dimc cert" href={c.url} target="_blank" rel="noopener" style={{'--c': c.tint, position: 'relative', display: 'flex', flexDirection: 'column', gap: '10px', padding: '28px 26px 24px', borderRadius: '20px', background: '#FAFAFA', border: '1px solid #EDEDED', color: '#000000', textDecoration: 'none', minHeight: '300px'}}>
-<span className="sticker" style={{position: 'absolute', top: '18px', right: '18px', display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '5px 10px', borderRadius: '999px', background: '#E3F8EE', color: '#16824F', fontSize: '12px', fontWeight: '700'}}>✓ {t.certVerified}</span>
-<img className="tlogo" src={c.img} alt="" style={{width: '84px', height: '84px', objectFit: 'contain', margin: '8px 0 18px', filter: 'drop-shadow(0 14px 16px rgba(0,0,0,.16))'}} />
-<span style={{fontSize: '13px', fontWeight: '600', color: c.hex}}>{c.issuer} · {c.lvl}</span>
-<h3 style={{margin: '0', fontSize: '21px', lineHeight: '1.3', fontWeight: '600', color: '#000000'}}>{c.name}</h3>
-<span style={{fontSize: '14px', color: '#737373'}}>{c.date}</span>
-<span className="more" style={{marginTop: 'auto', paddingTop: '14px', display: 'inline-flex', alignItems: 'center', gap: '10px', fontSize: '15px', fontWeight: '600', color: '#000000'}}>{t.certSee} <span className="arrow" style={{display: 'inline-flex', width: '30px', height: '30px', borderRadius: '999px', alignItems: 'center', justifyContent: 'center', border: '1px solid #D4D4D4', transition: 'background .25s, color .25s, transform .35s cubic-bezier(.34,1.56,.64,1)'}}>↗</span></span>
+<a className="tile cert" href={c.url} target="_blank" rel="noopener" aria-label={`${c.name} — ${t.certSee}`} style={{position: 'relative', display: 'flex', flexDirection: 'column', gap: '8px', padding: '14px 14px 22px', borderRadius: '20px', background: '#FAFAFA', border: '1px solid #EDEDED', color: '#000000', textDecoration: 'none'}}>
+<span className="cimg"><img src={c.img} alt={`HackerRank ${c.name}`} loading="lazy" width="960" height="720" /></span>
+<span style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', padding: '10px 8px 0'}}><span style={{fontSize: '13px', fontWeight: '600', color: c.hex}}>HackerRank · {c.lvl}</span><span style={{display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '4px 9px', borderRadius: '999px', background: '#E3F8EE', color: '#16824F', fontSize: '12px', fontWeight: '700'}}>✓ {t.certVerified}</span></span>
+<h3 style={{margin: '0', padding: '0 8px', fontSize: '20px', lineHeight: '1.3', fontWeight: '600', color: '#000000'}}>{c.name}</h3>
+<span style={{padding: '0 8px', fontSize: '14px', color: '#737373'}}>{c.date}</span>
+<span className="more" style={{padding: '10px 8px 0', display: 'inline-flex', alignItems: 'center', gap: '10px', fontSize: '15px', fontWeight: '600', color: '#000000'}}>{t.certSee} <span className="arrow" style={{display: 'inline-flex', width: '30px', height: '30px', borderRadius: '999px', alignItems: 'center', justifyContent: 'center', border: '1px solid #D4D4D4', transition: 'background .25s, color .25s, transform .35s cubic-bezier(.34,1.56,.64,1)'}}>↗</span></span>
 </a>
 </Fragment>)}
 </div>
